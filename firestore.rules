@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 店舗データは全員が閲覧可能。編集は運営者の管理画面またはAdmin SDKで行う。
+    match /places/{placeId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // 会話ログは直接書き込みを禁止し、Cloud Functions経由へ移行する。
+    match /ai_conversations/{conversationId} {
+      allow read, write: if false;
+    }
+
+    // それ以外は明示的に許可しない。
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
